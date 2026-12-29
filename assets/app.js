@@ -20,14 +20,14 @@
     deliveryNote: ""
   }, window.SITE_CONFIG || {});
 
-  var LS_CART = "masarhome_cart_v1";
-  var LS_META = "masarhome_cart_meta_v1";
-  var LS_ORDER = "masarhome_order_v1";
-  var LS_CACHE = { books: "masarhome_cache_products_v1", settings: "masarhome_cache_settings_v1", offers: "masarhome_cache_offers_v1", orders: "masarhome_cache_orders_v1", coupons: "masarhome_cache_coupons_v1", picks: "masarhome_cache_picks_v1", shipping: "masarhome_cache_shipping_v1" };
-  var LS_FAV = "masarhome_favs_v1";
-  var LS_THEME = "masarhome_theme_v1";
-  var LS_COUPON = "masarhome_coupon_v1";
-  var LS_GOV = "masarhome_ship_gov_v1";
+  var LS_CART = "mmarket_cart_v1";
+  var LS_META = "mmarket_cart_meta_v1";
+  var LS_ORDER = "mmarket_order_v1";
+  var LS_CACHE = { books: "mmarket_cache_products_v1", settings: "mmarket_cache_settings_v1", offers: "mmarket_cache_offers_v1", orders: "mmarket_cache_orders_v1", coupons: "mmarket_cache_coupons_v1", picks: "mmarket_cache_picks_v1", shipping: "mmarket_cache_shipping_v1" };
+  var LS_FAV = "mmarket_favs_v1";
+  var LS_THEME = "mmarket_theme_v1";
+  var LS_COUPON = "mmarket_coupon_v1";
+  var LS_GOV = "mmarket_ship_gov_v1";
   var PAGE = 24;
 
   var state = {
@@ -2358,7 +2358,7 @@
   }
 
   /* ---------- خدمة الطلبات (Apps Script) ---------- */
-  var LS_LAST = "masarhome_last_order_v1";
+  var LS_LAST = "mmarket_last_order_v1";
   var LS_MYORDERS = "masar_home_orders_v1";
 
   function localOrders() {

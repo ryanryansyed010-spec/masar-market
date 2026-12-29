@@ -32,14 +32,14 @@
   /* الوضع الليلي: بنحدد الثيم قبل ما الصفحة ترسم عشان ما يحصلش وميض */
   (function () {
     var t = "";
-    try { t = localStorage.getItem("masarhome_theme_v1") || ""; } catch (e) {}
+    try { t = localStorage.getItem("mmarket_theme_v1") || ""; } catch (e) {}
     if (t !== "dark" && t !== "light") {
       t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     }
     document.documentElement.setAttribute("data-theme", t);
   })();
 </script>
-<link rel="stylesheet" href="assets/styles.css?v=20261230a">
+<link rel="stylesheet" href="assets/styles.css?v=20261230b">
 </head>
 <body>
 
@@ -343,11 +343,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data/config.js?v=20261230a"></script>
-<script src="data/settings.js?v=20261230a"></script>
-<script src="data/offers.js?v=20261230a"></script>
-<script src="data/products.js?v=20261230a"></script>
-<script src="assets/app.js?v=20261230a"></script>
+<script src="data/config.js?v=20261230b"></script>
+<script src="data/settings.js?v=20261230b"></script>
+<script src="data/offers.js?v=20261230b"></script>
+<script src="data/products.js?v=20261230b"></script>
+<script src="assets/app.js?v=20261230b"></script>
 </body>
 </html>
 
