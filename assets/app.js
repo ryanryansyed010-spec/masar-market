@@ -919,7 +919,8 @@
       '<h3 class="card-title">' + esc(b.title) + '</h3>' +
       (b.author ? '<p class="card-author">' + esc(b.author) + '</p>' : "") +
       (b.desc ? '<p class="card-desc">' + esc(b.desc) + '</p>' : "") +
-      (b.qty != null && b.qty > 0 && b.qty <= 3 ? '<p class="low-stock">آخر ' + arNum(b.qty) + ' قطع</p>' : "") +
+      (b.qty != null && b.qty > 0 && b.qty <= 2 ? '<p class="low-stock">آخر كمية</p>' : "") +
+      (b.qty != null && b.qty > 2 && b.qty <= 5 ? '<p class="low-stock">آخر ' + arNum(b.qty) + ' قطع</p>' : "") +
       '<div class="card-foot">' + priceHTML(b) +
       '<span class="cta">' + ctaHTML(b) + '</span></div>' +
       (discountActive(b) && b.endsAt ? '<span class="flash-ends" data-ends="' + b.endsAt + '">' + endsText(b.endsAt) + '</span>' : "") +

@@ -9,7 +9,7 @@
   var LS_UNLOCK = "masar_market_admin_v1";
 
   var $ = function (s) { return document.querySelector(s); };
-  var state = { code: "", orders: [], stats: null };
+  var state = { code: "", orders: [], stats: null, stock: null };
 
   function money(n) {
     var v = Math.round(Number(n) || 0);
@@ -91,6 +91,10 @@
       renderStats();
       renderOrders();
     });
+    admin("stock").then(function (res) {
+      state.stock = (res && res.ok) ? res : null;
+      renderStock();
+    });
   }
 
   function renderStats() {
@@ -114,6 +118,131 @@
           return '<div class="top-item"><span>' + esc(t[0]) + '</span><b>' + esc(t[1]) + ' قطعة</b></div>';
         }).join("")
       : '<p class="empty">لسه مفيش مبيعات.</p>';
+  }
+
+  /* ---------- المخزون وقائمة المشتريات ---------- */
+  function stockList() {
+    return (state.stock && state.stock.items) ? state.stock.items : [];
+  }
+
+  function renderStock() {
+    var st = state.stock;
+    var items = stockList();
+    $("#stockStats").innerHTML = st
+      ? [
+          ["خلص من المخزن", st.out],
+          ["باقي ١–٢", st.low],
+          ["منتجات في المتجر", st.total]
+        ].map(function (x) {
+          return '<div class="stat"><b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span></div>';
+        }).join("")
+      : '<p class="empty">مش قدرنا نجيب المخزون دلوقتي.</p>';
+
+    if (!items.length) {
+      $("#stockTbl").innerHTML = st ? '<p class="empty">تمام — كل المنتجات فيها كمية كفاية.</p>' : "";
+      return;
+    }
+    var rows = items.map(function (it) {
+      var badge = it.qty <= 0
+        ? '<span class="badge out">خلص</span>'
+        : '<span class="badge low">باقي ' + esc(it.qty) + '</span>';
+      return '<tr>' +
+        '<td>' + badge + '</td>' +
+        '<td><b>' + esc(it.title) + '</b><div class="mini">' + esc(it.cat) + '</div></td>' +
+        '<td>' + esc(it.sold7) + '</td>' +
+        '<td><b>' + esc(it.suggest) + '</b></td>' +
+        '</tr>';
+    }).join("");
+    $("#stockTbl").innerHTML = '<table><thead><tr><th>الحالة</th><th>المنتج</th><th>اتباع آخر ٧ أيام</th><th>الكمية المقترحة للشراء</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function buyListText() {
+    var items = stockList();
+    if (!items.length) { return "مفيش حاجة ناقصة في المخزن دلوقتي."; }
+    var lines = ["قائمة مشتريات — " + (CFG.brand || "مسار ماركت") + " — " + new Date().toLocaleDateString("ar-EG")];
+    lines.push("————————");
+    items.forEach(function (it, i) {
+      lines.push((i + 1) + ") " + it.title + " — الكمية: " + it.suggest +
+        (it.qty <= 0 ? " (خلص)" : " (باقي " + it.qty + ")"));
+    });
+    lines.push("————————");
+    lines.push("عدد الأصناف: " + items.length);
+    return lines.join("\n");
+  }
+
+  function copyBuy() {
+    var txt = buyListText();
+    var done = function (ok) { alert(ok ? "اتنسخت — الصقها في واتساب على طول." : "مش قدرنا ننسخ، جرّب تصدير CSV."); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+      return;
+    }
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  function csvBuy() {
+    var items = stockList();
+    if (!items.length) { alert("مفيش حاجة ناقصة في المخزن دلوقتي."); return; }
+    var lines = ['"المنتج","القسم","الكمية الحالية","اتباع آخر ٧ أيام","الكمية المقترحة"'];
+    items.forEach(function (it) {
+      lines.push([it.title, it.cat, it.qty, it.sold7, it.suggest].map(function (x) {
+        return '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"';
+      }).join(","));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "masar-market-buy-list-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ورقة مشتريات للطباعة — للإدارة بس
+  function printBuy() {
+    var items = stockList();
+    if (!items.length) { alert("مفيش حاجة ناقصة في المخزن دلوقتي."); return; }
+    var w = window.open("", "_blank");
+    if (!w) { alert("المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة وجرّب تاني."); return; }
+    var dstr = new Date().toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+    var rows = items.map(function (it, i) {
+      return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(it.title) + '</td><td>' + esc(it.cat) + '</td>' +
+        '<td class="c">' + (it.qty <= 0 ? "خلص" : esc(it.qty)) + '</td>' +
+        '<td class="c big">' + esc(it.suggest) + '</td></tr>';
+    }).join("");
+    var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<title>قائمة مشتريات</title><style>' +
+      'body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#1b1712}' +
+      'h1{font-size:20px;margin:0 0 2px}.muted{color:#6b5f52;font-size:12px}' +
+      '.head{display:flex;justify-content:space-between;border-bottom:2px solid #1b1712;padding-bottom:10px;margin-bottom:14px}' +
+      'table{width:100%;border-collapse:collapse;font-size:13px}' +
+      'th,td{border-bottom:1px solid #ddd;padding:7px;text-align:right}' +
+      'th{background:#f4efe7;font-size:12px}' +
+      '.c{text-align:center}.big{font-weight:bold;font-size:15px}' +
+      '.foot{margin-top:14px;font-size:12.5px;display:flex;justify-content:space-between}' +
+      '.sign{margin-top:40px;font-size:12px;color:#6b5f52}' +
+      '</style></head><body>' +
+      '<div class="head"><div><h1>قائمة مشتريات</h1>' +
+      '<div class="muted">' + esc(CFG.brand || "مسار ماركت") + ' — ' + esc(CFG.area || "") + '</div></div>' +
+      '<div class="muted">التاريخ: ' + esc(dstr) + '<br>عدد الأصناف: ' + items.length + '</div></div>' +
+      '<table><thead><tr><th class="c">#</th><th>المنتج</th><th>القسم</th><th class="c">المتبقي</th><th class="c">المطلوب شراؤه</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<div class="foot"><span>إجمالي القطع المطلوبة: <b>' +
+        items.reduce(function (n, it) { return n + (Number(it.suggest) || 0); }, 0) + '</b></span>' +
+        '<span>ورقة داخلية — للإدارة فقط</span></div>' +
+      '<p class="sign">توقيع المسؤول: ..............................</p>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>' +
+      '</body></html>';
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
   }
 
   var STATUSES = ["اتأكد", "اترتب", "اتشحن", "اتسلم", "ملغي"];
@@ -265,6 +394,9 @@
   $("#code").addEventListener("keydown", function (e) { if (e.key === "Enter") { tryGate(); } });
   $("#csvBtn").addEventListener("click", exportCSV);
   $("#reloadBtn").addEventListener("click", load);
+  $("#printBuy").addEventListener("click", printBuy);
+  $("#copyBuy").addEventListener("click", copyBuy);
+  $("#csvBuy").addEventListener("click", csvBuy);
 
   var unlocked = false, saved = "";
   try {

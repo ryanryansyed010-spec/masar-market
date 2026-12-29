@@ -6,7 +6,7 @@
 <title>إدارة المتجر — مسار ماركت</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#fbf7f1">
-<link rel="stylesheet" href="assets/styles.css?v=20261229">
+<link rel="stylesheet" href="assets/styles.css?v=20261230a">
 <style>
   .adm-wrap{max-width:1080px; margin:0 auto; padding:18px 14px 60px}
   .adm-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; box-shadow:var(--shadow); margin-bottom:14px}
@@ -32,6 +32,8 @@
   .top-item{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
   .top-item:last-child{border-bottom:0}
   .badge{display:inline-block; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:700; background:var(--accent-soft); color:var(--accent-deep)}
+  .badge.out{background:#fde8e6; color:#b42318}
+  .badge.low{background:#fff3d6; color:#8a5a00}
   .empty{padding:26px 0; text-align:center; color:var(--muted); font-size:13px}
 </style>
 </head>
@@ -78,6 +80,18 @@
     </section>
 
     <section class="adm-card">
+      <h2 class="adm-h">المخزون اللي خلص أو قرّب يخلص</h2>
+      <p class="adm-sub">المنتجات اللي باقي فيها ٢ أو أقل. الكمية المقترحة محسوبة على اللي اتباع في آخر ٧ أيام.</p>
+      <div class="stats" id="stockStats"></div>
+      <div class="row-actions" style="margin-top:12px">
+        <button class="btn btn-dark small" type="button" id="printBuy">طباعة قائمة المشتريات</button>
+        <button class="btn btn-ghost small" type="button" id="copyBuy">انسخ القائمة</button>
+        <button class="btn btn-ghost small" type="button" id="csvBuy">تصدير CSV</button>
+      </div>
+      <div class="tbl-wrap" id="stockTbl"></div>
+    </section>
+
+    <section class="adm-card">
       <h2 class="adm-h">الطلبات</h2>
       <div class="row-actions">
         <button class="btn btn-ghost small" type="button" id="csvBtn">تصدير CSV / Excel</button>
@@ -90,7 +104,7 @@
   </div>
 </main>
 
-<script src="data/config.js?v=20261229"></script>
-<script src="assets/admin.js?v=20261229"></script>
+<script src="data/config.js?v=20261230a"></script>
+<script src="assets/admin.js?v=20261230a"></script>
 </body>
 </html>
